@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>skin</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div id="landing" class="landing">
+    <div class="landing-overlay">
+      <p class="landing-small">WELCOME<br>TO</p>
+      <h1 class="landing-title">Blush In Bloom</h1>
+    </div>
+
+    <p class="landing-instruction">
+      TAP ON YOUR CHEEKS WITH ONE OR TWO FINGERS FACING THE SCREEN
+    </p>
+
+    <button id="enterBtn" class="enter-btn">&lt;ENTER&gt;</button>
+  </div>
+
+  <div class="skin-fill" id="fill"></div>
+  <div class="grain"></div>
+
+  <video id="video" playsinline autoplay muted></video>
+  <canvas id="sampler" hidden></canvas>
+
+  <p class="hint" id="hint">allow camera | look at the lens</p>
+
+  <div class="readout" id="readout">
+    <span class="readout-label">Blush In Bloom</span>
+    <span class="readout-value" id="hex">—</span>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/@mediapipe/face_mesh/face_mesh.js" crossorigin="anonymous"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@mediapipe/camera_utils/camera_utils.js" crossorigin="anonymous"></script>
+  <script src="script.js"></script>
+
+</body>
+</html>

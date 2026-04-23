@@ -1,0 +1,289 @@
+/* ═══════════════════════════════════════════════
+   SKIN — camera skin-tone as background
+   ═══════════════════════════════════════════════ */
+
+/* EB Garamond as fallback for Garamond Premier Pro.
+   If the user has Garamond Premier Pro installed locally
+   (via Adobe CC), the stack picks it up first. */
+@import url('https://fonts.googleapis.com/css2?family=EB+Garamond:ital,wght@0,400;0,500;0,600;1,400&display=swap');
+
+*, *::before, *::after {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+html, body {
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  background: #d8c0a8;
+  font-family: 'Garamond Premier Pro', 'GaramondPremrPro', 'Adobe Garamond Pro', 'EB Garamond', Garamond, serif;
+}
+
+/* ═══════════════════════════════════════════════
+   SKIN-TONE FILL — color driven by JS
+   ═══════════════════════════════════════════════ */
+
+.skin-fill {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  background-color: #d8c0a8;
+  transition: background-color 0.4s ease-out;
+}
+
+/* Subtle inner warmth — mimics uneven skin luminance */
+.skin-fill::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(ellipse 65% 55% at 30% 35%, rgba(255, 255, 255, 0.08), transparent 60%),
+    radial-gradient(ellipse 55% 50% at 70% 70%, rgba(0, 0, 0, 0.05), transparent 60%);
+  pointer-events: none;
+}
+
+/* ═══════════════════════════════════════════════
+   ANIMATED FILM GRAIN
+   ═══════════════════════════════════════════════ */
+
+.grain {
+  position: fixed;
+  inset: -10%;
+  z-index: 20;
+  pointer-events: none;
+  mix-blend-mode: multiply;
+  opacity: 0.42;
+  background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='400' height='400'><filter id='g'><feTurbulence type='fractalNoise' baseFrequency='2.8' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 0.22   0 0 0 0 0.16   0 0 0 0 0.12   0 0 0 1 0'/></filter><rect width='100%' height='100%' filter='url(%23g)'/></svg>");
+  background-size: 220px 220px;
+  animation: grain-shift 0.55s steps(5) infinite;
+}
+
+.grain::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  mix-blend-mode: overlay;
+  opacity: 0.3;
+  background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='500' height='500'><filter id='gs'><feTurbulence type='fractalNoise' baseFrequency='0.75' numOctaves='3' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 0.9   0 0 0 0 0.85   0 0 0 0 0.78   0 0 0 0.6 0'/></filter><rect width='100%' height='100%' filter='url(%23gs)'/></svg>");
+  background-size: 320px 320px;
+}
+
+@keyframes grain-shift {
+  0%   { transform: translate(0, 0); }
+  20%  { transform: translate(-2%, 1%); }
+  40%  { transform: translate(2%, -1%); }
+  60%  { transform: translate(-1%, -2%); }
+  80%  { transform: translate(1%, 2%); }
+  100% { transform: translate(-1%, 1%); }
+}
+
+/* ═══════════════════════════════════════════════
+   HIDDEN MEDIA
+   ═══════════════════════════════════════════════ */
+
+video,
+canvas[hidden] { display: none; }
+
+/* ═══════════════════════════════════════════════
+   TYPOGRAPHY
+     Garamond Premier Pro · Regular · All caps
+     Letter-spacing -2%  ·  Line-height 132%
+     Fill   #FA88AC
+     Stroke 0.5px #2C0814  (outside)
+   ═══════════════════════════════════════════════ */
+
+.hint {
+  position: fixed;
+  bottom: 42px;
+  left: 0;
+  right: 0;
+  text-align: center;
+  z-index: 50;
+  pointer-events: none;
+  transition: opacity 2s ease;
+
+  font-family: 'Garamond Premier Pro', 'GaramondPremrPro',
+               'Adobe Garamond Pro', 'EB Garamond', Garamond, serif;
+  font-weight: 400;
+  font-style: normal;
+  font-size: 15px;
+  line-height: 1.32;
+  letter-spacing: -0.02em;
+  text-transform: uppercase;
+
+  color: #FA88AC;
+  -webkit-text-stroke: 0.5px #2C0814;
+  paint-order: stroke fill;
+}
+
+.hint.hidden { opacity: 0; }
+
+.readout {
+  position: fixed;
+  top: 32px;
+  left: 32px;
+  z-index: 50;
+  pointer-events: none;
+
+  display: flex;
+  align-items: baseline;
+  gap: 14px;
+
+  font-family: 'Garamond Premier Pro', 'GaramondPremrPro',
+               'Adobe Garamond Pro', 'EB Garamond', Garamond, serif;
+  font-weight: 400;
+  font-style: normal;
+  font-size: 15px;
+  line-height: 1.32;
+  letter-spacing: -0.02em;
+  text-transform: uppercase;
+
+  color: #FA88AC;
+  -webkit-text-stroke: 0.5px #2C0814;
+  paint-order: stroke fill;
+}
+
+.readout-label {
+  font-style: normal;
+  opacity: 1;
+}
+
+.readout-value {
+  font-variant-numeric: tabular-nums;
+}
+
+/* LANDING PAGE */
+.landing {
+  position: fixed;
+  inset: 0;
+  z-index: 200;
+  background: url("backgroundimage.png") center/cover no-repeat;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.landing::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: rgba(255, 178, 198, 0.48);
+  z-index: 1;
+}
+
+.landing-overlay {
+  position: relative;
+  z-index: 2;
+  text-align: center;
+  transform: translateY(-6px);
+}
+
+/* WELCOME / TO */
+.landing-small {
+  font-family: "Garamond Premier Pro", "Adobe Garamond Pro", Garamond, serif;
+  font-weight: 700;
+  font-style: normal;
+  font-size: 24px;
+  line-height: 1.25;
+  letter-spacing: -0.02em;
+  text-transform: uppercase;
+  color: #FA88AC;
+  -webkit-text-stroke: 0.55px #2C0814;
+  paint-order: stroke fill;
+  margin-bottom: 22px;
+}
+
+/* Blush In Bloom */
+.landing-title {
+  font-family: "Bickham Script Pro", "Bickham Script Pro 3", "Bickham Script", cursive;
+  font-weight: 400;
+  font-style: normal;
+  font-size: clamp(120px, 12vw, 190px);
+  line-height: 0.78;
+  letter-spacing: -0.035em;
+  color: #FA88AC;
+  -webkit-text-stroke: 0.75px #2C0814;
+  paint-order: stroke fill;
+  margin: 0;
+}
+
+/* bottom instruction */
+.landing-instruction {
+  position: fixed;
+  left: 50%;
+  bottom: 72px;
+  transform: translateX(-50%);
+  width: 100%;
+  text-align: center;
+  font-family: "Garamond Premier Pro", "Adobe Garamond Pro", Garamond, serif;
+  font-weight: 700;
+  font-style: normal;
+  font-size: 22px;
+  line-height: 1.25;
+  letter-spacing: -0.02em;
+  text-transform: uppercase;
+  color: #FA88AC;
+  -webkit-text-stroke: 0.55px #2C0814;
+  paint-order: stroke fill;
+}
+
+.enter-btn {
+  margin-top: 110px;
+  background: transparent;
+  border: none;
+  cursor: pointer;
+  font-family: "Garamond Premier Pro", "Adobe Garamond Pro", Garamond, serif;
+  font-weight: 700;
+  font-size: 24px;
+  line-height: 1;
+  letter-spacing: -0.02em;
+  text-transform: uppercase;
+  color: #FA88AC;
+  -webkit-text-stroke: 0.55px #2C0814;
+  paint-order: stroke fill;
+}
+
+.enter-btn:hover {
+  opacity: 0.65;
+}
+
+.petal {
+  position: fixed;
+  width: 90px;
+  height: 60px;
+  left: 0;
+  top: 0;
+  z-index: 9999;
+  pointer-events: none;
+  background: radial-gradient(
+    ellipse at center,
+    #fff5ef 0%,
+    #ffb7cf 45%,
+    #fa88ac 75%,
+    transparent 76%
+  );
+  border-radius: 70% 30% 70% 30%;
+  filter: blur(1px) drop-shadow(0 0 12px rgba(255, 210, 220, 0.9));
+  opacity: 0;
+  transform: translate(-50%, -50%) rotate(20deg) scale(0.6);
+  animation: petalBloom 2.2s ease-out forwards;
+}
+
+@keyframes petalBloom {
+  0% {
+    opacity: 0;
+    transform: translate(-50%, -50%) rotate(0deg) scale(0.4);
+  }
+
+  20% {
+    opacity: 1;
+    transform: translate(-50%, -70%) rotate(18deg) scale(1);
+  }
+
+  100% {
+    opacity: 0;
+    transform: translate(-50%, -220%) rotate(65deg) scale(1.3);
+  }
+}
