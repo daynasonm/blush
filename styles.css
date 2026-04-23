@@ -96,7 +96,7 @@ canvas[hidden] { display: none; }
 
 .hint {
   position: fixed;
-  bottom: 42px;
+  bottom: 118px;
   left: 0;
   right: 0;
   text-align: center;
@@ -122,36 +122,147 @@ canvas[hidden] { display: none; }
 
 .readout {
   position: fixed;
-  top: 32px;
-  left: 32px;
-  z-index: 50;
+  top: 54px;
+  left: 62px;
+  z-index: 60;
   pointer-events: none;
-
-  display: flex;
-  align-items: baseline;
-  gap: 14px;
-
+  display: block;
   font-family: 'Garamond Premier Pro', 'GaramondPremrPro',
                'Adobe Garamond Pro', 'EB Garamond', Garamond, serif;
-  font-weight: 400;
+  font-weight: 700;
   font-style: normal;
-  font-size: 15px;
-  line-height: 1.32;
-  letter-spacing: -0.02em;
+  font-size: clamp(24px, 1.8vw, 34px);
+  line-height: 1;
+  letter-spacing: -0.04em;
   text-transform: uppercase;
-
   color: #FA88AC;
-  -webkit-text-stroke: 0.5px #2C0814;
+  -webkit-text-stroke: 1px #2C0814;
   paint-order: stroke fill;
+  text-shadow:
+    0.65px 0 #2C0814,
+    -0.65px 0 #2C0814,
+    0 0.65px #2C0814,
+    0 -0.65px #2C0814;
 }
 
 .readout-label {
-  font-style: normal;
-  opacity: 1;
+  display: none;
 }
 
 .readout-value {
+  display: block;
   font-variant-numeric: tabular-nums;
+}
+
+.capture-controls {
+  position: fixed;
+  left: 50%;
+  bottom: 42px;
+  z-index: 70;
+  display: flex;
+  align-items: center;
+  gap: 38px;
+  transform: translateX(-50%);
+}
+
+.screenshot-btn,
+.preview-btn {
+  position: relative;
+  width: 58px;
+  height: 58px;
+  padding: 0;
+  border: none;
+  background: transparent;
+  color: transparent;
+  font-size: 0;
+  cursor: pointer;
+  transition: transform 0.18s ease, opacity 0.18s ease;
+}
+
+.screenshot-btn::before,
+.preview-btn::before {
+  content: "";
+  display: block;
+  width: 100%;
+  height: 100%;
+  background-position: center;
+  background-repeat: no-repeat;
+  background-size: contain;
+  filter: drop-shadow(0 2px 0 rgba(44, 8, 20, 0.08));
+}
+
+.screenshot-btn::before {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cpath d='M20 18h7l3-5h10l3 5h5c4 0 7 3 7 7v21c0 4-3 7-7 7H16c-4 0-7-3-7-7V25c0-4 3-7 7-7h4z' fill='%23F4A6B9' stroke='%232C0814' stroke-width='2.4' stroke-linejoin='round'/%3E%3Ccircle cx='32' cy='35' r='10' fill='%23FCE1E7' stroke='%232C0814' stroke-width='2.4'/%3E%3Ccircle cx='32' cy='35' r='4' fill='%23B26A7B'/%3E%3C/svg%3E");
+}
+
+.preview-btn::before {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cpath d='M49 12c-13 1-25 8-31 18-4 6-6 13-5 23 2-6 5-10 10-14 7-6 16-7 25-7v10l14-15-14-15v0z' fill='%23F4A6B9' stroke='%232C0814' stroke-width='2.4' stroke-linejoin='round'/%3E%3C/svg%3E");
+}
+
+.screenshot-btn:hover,
+.preview-btn:hover {
+  transform: translateY(-2px) scale(1.04);
+}
+
+.screenshot-btn:disabled,
+.preview-btn:disabled {
+  opacity: 0.38;
+  cursor: default;
+  transform: none;
+}
+
+.polaroid-preview {
+  position: fixed;
+  inset: 0;
+  z-index: 300;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 28px;
+  background: rgba(255, 245, 247, 0.32);
+  backdrop-filter: blur(8px);
+}
+
+.polaroid-preview.hidden {
+  display: none;
+}
+
+.polaroid-card {
+  width: min(430px, 88vw);
+  padding: 18px 18px 28px;
+  background: rgba(255, 251, 252, 0.96);
+  border-radius: 10px;
+  box-shadow: 0 24px 60px rgba(73, 20, 33, 0.22);
+}
+
+.polaroid-card img {
+  display: block;
+  width: 100%;
+  aspect-ratio: 4 / 5;
+  object-fit: cover;
+  border-radius: 4px;
+  background: rgba(248, 223, 230, 0.86);
+}
+
+.download-btn {
+  display: block;
+  margin: 18px auto 0;
+  padding: 10px 22px;
+  border: 1.5px solid #2C0814;
+  border-radius: 999px;
+  background: #F4A6B9;
+  cursor: pointer;
+  font-family: "Garamond Premier Pro", "Adobe Garamond Pro", Garamond, serif;
+  font-weight: 700;
+  font-size: 18px;
+  line-height: 1;
+  letter-spacing: -0.02em;
+  text-transform: uppercase;
+  color: #2C0814;
+}
+
+.download-btn:hover {
+  opacity: 0.82;
 }
 
 /* LANDING PAGE */
@@ -190,14 +301,19 @@ canvas[hidden] { display: none; }
   font-family: "Garamond Premier Pro", "Adobe Garamond Pro", Garamond, serif;
   font-weight: 700;
   font-style: normal;
-  font-size: clamp(24px, 2vw, 38px);
-  line-height: 1.02;
+  font-size: clamp(18px, 1.35vw, 28px);
+  line-height: 1.06;
   letter-spacing: -0.02em;
   text-transform: uppercase;
   color: #FA88AC;
-  -webkit-text-stroke: 0.55px #2C0814;
+  -webkit-text-stroke: 1px #2C0814;
   paint-order: stroke fill;
-  margin-bottom: 28px;
+  text-shadow:
+    0.6px 0 #2C0814,
+    -0.6px 0 #2C0814,
+    0 0.6px #2C0814,
+    0 -0.6px #2C0814;
+  margin-bottom: 24px;
 }
 
 /* Blush In Bloom */
@@ -227,13 +343,18 @@ canvas[hidden] { display: none; }
   font-family: "Garamond Premier Pro", "Adobe Garamond Pro", Garamond, serif;
   font-weight: 700;
   font-style: normal;
-  font-size: clamp(22px, 1.8vw, 34px);
-  line-height: 1.08;
+  font-size: clamp(16px, 1.15vw, 22px);
+  line-height: 1.1;
   letter-spacing: -0.02em;
   text-transform: uppercase;
   color: #FA88AC;
-  -webkit-text-stroke: 0.55px #2C0814;
+  -webkit-text-stroke: 1px #2C0814;
   paint-order: stroke fill;
+  text-shadow:
+    0.6px 0 #2C0814,
+    -0.6px 0 #2C0814,
+    0 0.6px #2C0814,
+    0 -0.6px #2C0814;
 }
 
 .enter-btn {
@@ -248,13 +369,18 @@ canvas[hidden] { display: none; }
   padding: 0;
   font-family: "Garamond Premier Pro", "Adobe Garamond Pro", Garamond, serif;
   font-weight: 700;
-  font-size: clamp(24px, 1.9vw, 34px);
+  font-size: clamp(18px, 1.3vw, 26px);
   line-height: 1;
   letter-spacing: -0.02em;
   text-transform: uppercase;
   color: #FA88AC;
-  -webkit-text-stroke: 0.55px #2C0814;
+  -webkit-text-stroke: 1px #2C0814;
   paint-order: stroke fill;
+  text-shadow:
+    0.6px 0 #2C0814,
+    -0.6px 0 #2C0814,
+    0 0.6px #2C0814,
+    0 -0.6px #2C0814;
 }
 
 .enter-btn:hover {
@@ -262,6 +388,27 @@ canvas[hidden] { display: none; }
 }
 
 @media (max-width: 900px) {
+  .hint {
+    bottom: 96px;
+  }
+
+  .readout {
+    top: 34px;
+    left: 26px;
+    font-size: clamp(18px, 4.2vw, 24px);
+  }
+
+  .capture-controls {
+    bottom: 28px;
+    gap: 28px;
+  }
+
+  .screenshot-btn,
+  .preview-btn {
+    width: 48px;
+    height: 48px;
+  }
+
   .landing-overlay {
     top: 40%;
     width: min(100%, 960px);
@@ -269,8 +416,8 @@ canvas[hidden] { display: none; }
   }
 
   .landing-small {
-    font-size: clamp(18px, 4vw, 28px);
-    margin-bottom: 16px;
+    font-size: clamp(14px, 2.8vw, 22px);
+    margin-bottom: 14px;
   }
 
   .landing-title {
@@ -281,14 +428,22 @@ canvas[hidden] { display: none; }
 
   .enter-btn {
     top: 66%;
-    font-size: clamp(18px, 4.6vw, 28px);
+    font-size: clamp(14px, 3vw, 20px);
   }
 
   .landing-instruction {
     bottom: 34px;
-    width: min(100% - 32px, 760px);
-    font-size: clamp(14px, 3.4vw, 22px);
+    width: min(760px, calc(100% - 32px));
+    font-size: clamp(11px, 2.3vw, 16px);
     line-height: 1.15;
+  }
+
+  .polaroid-preview {
+    padding: 16px;
+  }
+
+  .download-btn {
+    font-size: 15px;
   }
 }
 

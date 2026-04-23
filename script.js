@@ -9,6 +9,11 @@ const hint     = document.getElementById('hint');
 const hexEl    = document.getElementById('hex');
 const landing  = document.getElementById('landing');
 const enterBtn = document.getElementById('enterBtn');
+const screenshotBtn = document.getElementById("screenshotBtn");
+const previewBtn = document.getElementById("previewBtn");
+const polaroidPreview = document.getElementById("polaroidPreview");
+const polaroidImage = document.getElementById("polaroidImage");
+const downloadBtn = document.getElementById("downloadBtn");
 
 const samplerCtx = sampler.getContext('2d', { willReadFrequently: true });
 
@@ -31,6 +36,7 @@ let currentColor = { r: 216, g: 192, b: 168 };
 let targetColor  = null;
 const SMOOTH     = 0.06; // lower = slower, more stable
 let hasStarted   = false;
+let faceLandmarksForPetals = null;
 const petalImages = [
   "images/petal1.png",
   "images/petal2.png",
@@ -38,6 +44,10 @@ const petalImages = [
   "images/petal4.png",
   "images/petal5.png"
 ];
+const fingerMotionState = new Map();
+let screenshotData = null;
+
+previewBtn.disabled = true;
 
 // ───────────────────────────────────────────────
 //   SAMPLE PIXELS FROM VIDEO AT LANDMARK POSITIONS
@@ -120,13 +130,82 @@ function smoothLoop() {
 //   FACEMESH RESULTS HANDLER
 // ───────────────────────────────────────────────
 function onResults(results) {
-  if (!results.multiFaceLandmarks?.length) return;
+  if (!results.multiFaceLandmarks?.length) {
+    faceLandmarksForPetals = null;
+    return;
+  }
 
-  const sample = sampleSkinColor(results.multiFaceLandmarks[0]);
+  faceLandmarksForPetals = results.multiFaceLandmarks[0];
+
+  const sample = sampleSkinColor(faceLandmarksForPetals);
   if (!sample) return;
 
   targetColor = sample;
   hint.classList.add('hidden');
+}
+
+function isFingerNearCheek(tip) {
+  if (!faceLandmarksForPetals || !tip) return false;
+
+  const cheekPoints = [
+    faceLandmarksForPetals[205],
+    faceLandmarksForPetals[425],
+  ].filter(Boolean);
+
+  return cheekPoints.some((cheek) => {
+    const dx = tip.x - cheek.x;
+    const dy = tip.y - cheek.y;
+    return Math.hypot(dx, dy) < 0.14;
+  });
+}
+
+function onHandResults(results) {
+  if (!hasStarted) return;
+  if (!results.multiHandLandmarks?.length) {
+    fingerMotionState.clear();
+    return;
+  }
+
+  const activeFingerIds = new Set();
+
+  results.multiHandLandmarks.forEach((handLandmarks, handIndex) => {
+    const handLabel =
+      results.multiHandedness?.[handIndex]?.[0]?.label ?? `hand-${handIndex}`;
+
+    for (const fingerTipIndex of [8, 12]) {
+      const tip = handLandmarks[fingerTipIndex];
+      if (!tip) continue;
+
+      const fingerId = `${handLabel}-${fingerTipIndex}`;
+      activeFingerIds.add(fingerId);
+
+      const previous = fingerMotionState.get(fingerId);
+      const now = performance.now();
+
+      if (!previous) {
+        fingerMotionState.set(fingerId, { x: tip.x, y: tip.y, lastSpawnAt: 0 });
+        continue;
+      }
+
+      const movement = Math.hypot(tip.x - previous.x, tip.y - previous.y);
+      const movedEnough = movement > 0.012;
+      const spawnCooldownPassed = now - previous.lastSpawnAt > 110;
+
+      if (movedEnough && spawnCooldownPassed && isFingerNearCheek(tip)) {
+        spawnPetal((1 - tip.x) * window.innerWidth, tip.y * window.innerHeight);
+        previous.lastSpawnAt = now;
+      }
+
+      previous.x = tip.x;
+      previous.y = tip.y;
+    }
+  });
+
+  for (const fingerId of fingerMotionState.keys()) {
+    if (!activeFingerIds.has(fingerId)) {
+      fingerMotionState.delete(fingerId);
+    }
+  }
 }
 
 // ═══════════════════════════════════════════════
@@ -138,6 +217,9 @@ async function init() {
   const faceMesh = new FaceMesh({
     locateFile: (file) => `https://cdn.jsdelivr.net/npm/@mediapipe/face_mesh/${file}`
   });
+  const hands = new Hands({
+    locateFile: (file) => `https://cdn.jsdelivr.net/npm/@mediapipe/hands/${file}`
+  });
 
   faceMesh.setOptions({
     maxNumFaces:            1,
@@ -145,8 +227,15 @@ async function init() {
     minDetectionConfidence: 0.6,
     minTrackingConfidence:  0.5,
   });
+  hands.setOptions({
+    maxNumHands:            2,
+    modelComplexity:        1,
+    minDetectionConfidence: 0.6,
+    minTrackingConfidence:  0.5,
+  });
 
   faceMesh.onResults(onResults);
+  hands.onResults(onHandResults);
 
   try {
     const stream = await navigator.mediaDevices.getUserMedia({
@@ -155,10 +244,13 @@ async function init() {
     video.srcObject = stream;
     await video.play();
 
-    hint.textContent = 'hold still · look at the lens';
+    hint.textContent = 'look at the lens · move fingers on cheeks';
 
     const camera = new Camera(video, {
-      onFrame: async () => { await faceMesh.send({ image: video }); },
+      onFrame: async () => {
+        await faceMesh.send({ image: video });
+        await hands.send({ image: video });
+      },
       width:  640,
       height: 480,
     });
@@ -184,29 +276,78 @@ async function startExperience() {
 
 enterBtn.addEventListener('click', startExperience);
 
-document.addEventListener("pointerdown", (e) => {
-  if (document.getElementById("landing")?.style.pointerEvents !== "none") return;
-  spawnPetal(e.clientX, e.clientY);
+screenshotBtn.addEventListener("click", async () => {
+  if (!hasStarted || typeof html2canvas !== "function") return;
+
+  screenshotBtn.style.visibility = "hidden";
+  previewBtn.style.visibility = "hidden";
+  polaroidPreview.classList.add("hidden");
+
+  try {
+    const canvas = await html2canvas(document.body, {
+      backgroundColor: null,
+      useCORS: true
+    });
+
+    screenshotData = canvas.toDataURL("image/png");
+    polaroidImage.src = screenshotData;
+    polaroidPreview.classList.remove("hidden");
+    previewBtn.disabled = false;
+  } finally {
+    screenshotBtn.style.visibility = "visible";
+    previewBtn.style.visibility = "visible";
+  }
+});
+
+previewBtn.addEventListener("click", () => {
+  if (!screenshotData) return;
+  polaroidPreview.classList.remove("hidden");
+});
+
+polaroidPreview.addEventListener("click", (event) => {
+  if (event.target === polaroidPreview) {
+    polaroidPreview.classList.add("hidden");
+  }
+});
+
+downloadBtn.addEventListener("click", () => {
+  if (!screenshotData) return;
+
+  const link = document.createElement("a");
+  link.href = screenshotData;
+  link.download = "blush-in-bloom.png";
+  link.click();
 });
 
 function spawnPetal(x, y) {
   const petal = document.createElement("img");
   petal.className = "petal";
 
-  const randomPetal = petalImages[Math.floor(Math.random() * petalImages.length)];
-  petal.src = randomPetal;
-
   petal.style.left = `${x}px`;
   petal.style.top = `${y}px`;
+  petal.style.width = `${110 + Math.random() * 45}px`;
   petal.style.transform = `
     translate(-50%, -50%)
     rotate(${Math.random() * 80 - 40}deg)
     scale(${0.45 + Math.random() * 0.35})
   `;
 
-  document.body.appendChild(petal);
+  petal.alt = "";
+  petal.decoding = "async";
+  petal.draggable = false;
 
-  setTimeout(() => {
-    petal.remove();
-  }, 10000);
+  petal.onload = () => {
+    document.body.appendChild(petal);
+
+    setTimeout(() => {
+      petal.remove();
+    }, 10000);
+  };
+
+  petal.onerror = () => {
+    console.warn("Petal image failed to load.");
+  };
+
+  const randomPetal = petalImages[Math.floor(Math.random() * petalImages.length)];
+  petal.src = randomPetal;
 }

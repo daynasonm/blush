@@ -30,11 +30,25 @@
 
   <div class="readout" id="readout">
     <span class="readout-label">Blush In Bloom</span>
-    <span class="readout-value" id="hex">—</span>
+    <span class="readout-value" id="hex">#D8C0A8</span>
+  </div>
+
+  <div class="capture-controls" aria-label="Capture controls">
+    <button id="screenshotBtn" class="screenshot-btn" aria-label="Take screenshot">SCREENSHOT</button>
+    <button id="previewBtn" class="preview-btn" aria-label="Open screenshot preview">PREVIEW</button>
+  </div>
+
+  <div id="polaroidPreview" class="polaroid-preview hidden">
+    <div class="polaroid-card">
+      <img id="polaroidImage" alt="screenshot preview">
+      <button id="downloadBtn" class="download-btn">DOWNLOAD</button>
+    </div>
   </div>
 
   <script src="https://cdn.jsdelivr.net/npm/@mediapipe/face_mesh/face_mesh.js" crossorigin="anonymous"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@mediapipe/hands/hands.js" crossorigin="anonymous"></script>
   <script src="https://cdn.jsdelivr.net/npm/@mediapipe/camera_utils/camera_utils.js" crossorigin="anonymous"></script>
+  <script src="https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js"></script>
   <script src="script.js"></script>
 
 </body>
