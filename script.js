@@ -31,6 +31,13 @@ let currentColor = { r: 216, g: 192, b: 168 };
 let targetColor  = null;
 const SMOOTH     = 0.06; // lower = slower, more stable
 let hasStarted   = false;
+const petalImages = [
+  "images/petal1.png",
+  "images/petal2.png",
+  "images/petal3.png",
+  "images/petal4.png",
+  "images/petal5.png"
+];
 
 // ───────────────────────────────────────────────
 //   SAMPLE PIXELS FROM VIDEO AT LANDMARK POSITIONS
@@ -177,22 +184,29 @@ async function startExperience() {
 
 enterBtn.addEventListener('click', startExperience);
 
+document.addEventListener("pointerdown", (e) => {
+  if (document.getElementById("landing")?.style.pointerEvents !== "none") return;
+  spawnPetal(e.clientX, e.clientY);
+});
+
 function spawnPetal(x, y) {
-  const petal = document.createElement('div');
-  petal.className = 'petal';
+  const petal = document.createElement("img");
+  petal.className = "petal";
+
+  const randomPetal = petalImages[Math.floor(Math.random() * petalImages.length)];
+  petal.src = randomPetal;
 
   petal.style.left = `${x}px`;
   petal.style.top = `${y}px`;
+  petal.style.transform = `
+    translate(-50%, -50%)
+    rotate(${Math.random() * 80 - 40}deg)
+    scale(${0.45 + Math.random() * 0.35})
+  `;
 
   document.body.appendChild(petal);
 
   setTimeout(() => {
     petal.remove();
-  }, 2000);
+  }, 10000);
 }
-
-document.addEventListener('pointerdown', (e) => {
-  if (e.clientY > window.innerHeight * 0.4) {
-    spawnPetal(e.clientX, e.clientY);
-  }
-});
